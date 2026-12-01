@@ -1,3 +1,22 @@
+ghidra-mcp-repo-all/
+├── .github/
+│   └── workflows/
+│       └── build-and-test.yml
+├── ghidra_extension/
+│   ├── build.gradle
+│   └── src/
+│       └── main/java/com/mcp/ghidra/GhidraMCPExtension.java
+├── bridge/
+│   ├── server.py
+│   └── requirements.txt
+└── README.md
+build-and-test.yml
+build.gradle
+server.py
+requirements.txt
+README.md
+
+build-and-test.yml
 # ~/.gitconfig
 [includeIf "gitdir:~/repos/re1Lucky365/"]
     path = ~/.gitconfig-relucky
