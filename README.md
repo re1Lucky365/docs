@@ -1,3 +1,20 @@
+# 1. Generate a dedicated signing key (or use -t ed25519-sk if using a FIDO2 hardware key)
+ssh-keygen -t ed25519 -C "evansrobert517@gmail.com" -f ~/.ssh/id_ed25519_signing
+
+# 2. Configure Git to sign all commits and tags with SSH
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519_signing.pub
+git config --global commit.gpgsign true
+git config --global tag.gpgsign true
+
+# 3. Print the public key to paste into GitHub (Settings > SSH and GPG keys > New SSH key > Key type: Signing Key)
+cat ~/.ssh/id_ed25519_signing.pub
+evansrobert517@gmail.com
+gpg.format
+user.signingkey
+commit.gpgsign
+tag.gpgsign
+
 #!/usr/bin/env bash
 set -euo pipefail
 
