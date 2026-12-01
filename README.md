@@ -1,3 +1,14 @@
+# ~/.gitconfig
+[includeIf "gitdir:~/repos/re1Lucky365/"]
+    path = ~/.gitconfig-relucky
+
+[includeIf "gitdir:~/repos/adpsnake7-beep/"]
+    path = ~/.gitconfig-adpsnake
+[user]
+    name = Bob Clark
+    email = adpsnake7@gmail.com
+    signingkey = YOUR_ADPSNAKE_KEY_ID
+adpsnake7@gmail.com
 # 1. Generate a 4096-bit RSA or Ed25519 GPG key
 gpg --full-generate-key
 
