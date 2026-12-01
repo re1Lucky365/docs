@@ -1,3 +1,22 @@
+# 1. Generate a 4096-bit RSA or Ed25519 GPG key
+gpg --full-generate-key
+
+# 2. List your secret keys and copy the 16-character KEY_ID after 'rsa4096/' or 'ed25519/'
+gpg --list-secret-keys --keyid-format=long
+
+# 3. Configure Git to sign with GPG
+git config --global gpg.format openpgp
+git config --global user.signingkey YOUR_KEY_ID
+git config --global commit.gpgsign true
+git config --global tag.gpgsign true
+
+# 4. Export your public key to paste into GitHub (Settings > SSH and GPG keys > New GPG key)
+gpg --armor --export YOUR_KEY_ID
+
+# 5. Sign your repository's SHA-256 checksum manifest
+sha256sum * > SHA256SUMS
+gpg --detach-sign --armor -u YOUR_KEY_ID SHA256SUMS
+gpg.format
 # 1. Generate a dedicated signing key (or use -t ed25519-sk if using a FIDO2 hardware key)
 ssh-keygen -t ed25519 -C "evansrobert517@gmail.com" -f ~/.ssh/id_ed25519_signing
 
