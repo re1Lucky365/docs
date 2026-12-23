@@ -1,3 +1,74 @@
+# A. Mirror & bundle a source repo (verify before importing)
+git clone --mirror "https://github.com/re1Lucky365/<REPO_SLUG>.git" "mirrors/<REPO_SLUG>.git"
+git -C "mirrors/<REPO_SLUG>.git" bundle create "../bundles/<REPO_SLUG>.bundle" --all
+git bundle verify "bundles/<REPO_SLUG>.bundle"
+sha256sum "bundles/<REPO_SLUG>.bundle" > "bundles/<REPO_SLUG>.bundle.sha256"
+chmod a-w "bundles/<REPO_SLUG>.bundle" "bundles/<REPO_SLUG>.bundle.sha256"
+
+# B. Clone target vault & bring in a bundle on an isolated import branch
+git clone "https://github.com/adpbetty/adpbetty-one-way-vault.git" adpbetty-one-way-vault
+cd adpbetty-one-way-vault
+git checkout -b "import/<REPO_SLUG>"
+git fetch "../bundles/<REPO_SLUG>.bundle" "refs/heads/*:refs/remotes/import/<REPO_SLUG>/*"
+
+# C. Merge into a feature/review branch (never force-push over signed history)
+git checkout main
+git merge --no-ff --no-commit "import/<REPO_SLUG>/main"
+# Review diffs, strip any secrets/tokens/raw PII, confirm LEDGER.jsonl is untouched
+git status
+git commit -S -m "chore: import <REPO_SLUG> snapshot into staging branch"
+
+# D. Offline integrity check
+sha256sum -c ../bundles/<REPO_SLUG>.bundle.sha256
+./scripts/verify_renamed_repo.sh ../bundles ./LEDGER.sha256
+# 1. Validate staged JSONL/CSV rows against Draft 2020-12 schemas and sync docs manifest
+make validate-staging-rows
+make verify-docs-sync
+
+# 2. Run the full offline test and verification suite
+make verify-all
+
+# 3. Seal the staging directory read-only and generate a verified Git bundle + SHA-256 manifest
+./scripts/seal_law_hub_bundle.sh
+make lock-staging
+{
+  "schema_version": "2020-12",
+  "principal": "Robert Edward Evans",
+  "handles": ["re1Lucky365", "adpsnake7-beep", "adpbetty"],
+  "window": {
+    "start_date": "1981-10-09",
+    "end_date": "2026-12-22",
+    "elapsed_note": "45 years, 2 months, 13 days"
+  },
+  "historical_addresses": [
+    "1800 North 100 West, Washington, Indiana 47501",
+    "614 North Meridian Street, Washington, Indiana 47501"
+  ],
+  "vaults": {
+    "primary_vault": "adpbetty-one-way-vault",
+    "law_reference_hub": "sovereign-global-law-hub",
+    "ledger_policy": "append-only (LEDGER.jsonl untouched)",
+    "annual_index": "NOTES_INDEX.jsonl (2019-2027)",
+    "forward_schedule": "2027 quarterly 90-day identity_ledger.db checks"
+  },
+  "source_favorites": [
+    "re1Lucky365/evansrobert517-gmail.com",
+    "re1Lucky365/All-of-my-data-history-and-devices-super-clone-and-remove-all-of-my-information-from-the-internet-",
+    "re1Lucky365/Find-lost-or-stolen-information-",
+    "re1Lucky365/Personal-information-find-lost-or-stolen-automatically-re..."
+  ],
+  "status": "baseline_manifest_ready_for_local_sha256_seal"
+}
+# 1. Seal the 1981-10-09 -> 2026-12-22 manifest and compute SHA-256
+chmod 0440 manifests/timeline_1981-10-09_to_2026-12-22.json
+sha256sum manifests/timeline_1981-10-09_to_2026-12-22.json > manifests/timeline_1981-10-09_to_2026-12-22.json.sha256
+chmod 0440 manifests/timeline_1981-10-09_to_2026-12-22.json.sha256
+
+# 2. Verify ledger immutability and offline test suites
+sha256sum -c LEDGER.sha256
+pytest -q tests/test_quarantine_bundle_export.py tests/test_adpbetty.py
+./scripts/verify_renamed_repo.sh ./bundles ./LEDGER.sha256
+
 git clone --mirror https://github.com/<owner>/<repo>.git repo.git
 cd repo.git
 git bundle create ../repo-full.bundle --all
